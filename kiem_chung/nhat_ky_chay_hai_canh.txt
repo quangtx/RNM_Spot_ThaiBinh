@@ -1,0 +1,78 @@
+C:\PROGRA~1\QGIS33~1.0\apps\Python39\lib\site-packages\osgeo\gdal.py:315: FutureWarning: Neither gdal.UseExceptions() nor gdal.DontUseExceptions() has been explicitly called. In GDAL 4.0, exceptions will be enabled by default.
+  warnings.warn(
+
+======================================================================
+### 2021
+
+  Mo hinh: rnm_nhiphan_v1.pkl
+  2 lop [1, 2], lop rung = 1, 16 dac trung
+  Hoc tren 27,244 pixel / 278 o mau
+  Kiem dinh muc 3 (khac vi tri + khac thoi diem): OA 88.3 %, Kappa 0.700
+
+Phan loai anh...
+  Anh 4565 x 4563 px, 1.50 m/px
+  Trung vi do sang cua chinh anh nay: 0.3203
+  Nguong xac suat p >= 0.41: 6,300,478 px = 1417.6 ha
+
+Ap rang buoc "ngoai bien la nuoc het" (tu suy ra mat bien)...
+  [BIEN] Vung mam: 2,961,786 px (14.8 % anh), tex61 <= 0.0126
+  [BIEN] Nguong tu vung mam: tex61 <= 0.0123, ExG <= 0.2273
+  [BIEN] Mat bien suy ra: 4,125,926 px (20.7 % anh)
+  [BIEN] Vong 1: bo 1,000,064 px khoi lop rung
+  [BIEN] Vong 2: bo 2,654 px khoi lop rung
+  [BIEN] Vong 3: bo 858 px khoi lop rung
+  [BIEN] Vong 4: bo 402 px khoi lop rung
+  -> bo tong cong 1,003,978 px (225.9 ha) khoi lop rung
+  Anh phan loai: <thu_muc_tam>\phanloai_2021.tif
+
+Gop manh thanh vung ranh gioi...
+[VAO] Lop rung: 5,296,500 px = 1191.71 ha
+  Bo 23,343/23,648 manh nho hon 0.05 ha
+  Gop cac manh cach nhau duoi 30 m
+  Lap 60/71 lo nho hon 0.5 ha (11.05 ha)
+
+Vec-to hoa...
+  He toa do: EPSG:9210 — VN-2000 / TM-3 105-45
+[RA ] 122 vung  |  Dien tich vung 1269.89 ha  |  Tan that 1166.89 ha  |  Ty le lap day 91.9 %
+
+[XONG] <thu_muc_tam>\ranh_gioi_2021.gpkg
+{'so_vung': 122, 'AREA_HA': 1269.8905499999985, 'RNM_HA': 1166.8896, 'TY_LE': 91.88898996059159}    2.9 phut
+  RNM moi 1191.7 ha | RNM cu 1268.9 ha | trung nhau 79.3 % cua hop
+
+======================================================================
+### 2024
+
+  Mo hinh: rnm_nhiphan_v1.pkl
+  2 lop [1, 2], lop rung = 1, 16 dac trung
+  Hoc tren 27,244 pixel / 278 o mau
+  Kiem dinh muc 3 (khac vi tri + khac thoi diem): OA 88.3 %, Kappa 0.700
+
+Phan loai anh...
+  Anh 4565 x 4563 px, 1.50 m/px
+  Trung vi do sang cua chinh anh nay: 0.3111
+  Nguong xac suat p >= 0.41: 5,770,079 px = 1298.3 ha
+
+Ap rang buoc "ngoai bien la nuoc het" (tu suy ra mat bien)...
+  [BIEN] Vung mam: 3,014,577 px (15.1 % anh), tex61 <= 0.0059
+  [BIEN] Nguong tu vung mam: tex61 <= 0.0059, ExG <= 0.2217
+  [BIEN] Mat bien suy ra: 3,551,738 px (17.8 % anh)
+  [BIEN] Vong 1: bo 376,343 px khoi lop rung
+  [BIEN] Vong 2: bo 618 px khoi lop rung
+  [BIEN] Vong 3: bo 119 px khoi lop rung
+  [BIEN] Vong 4: bo 31 px khoi lop rung
+  -> bo tong cong 377,111 px (84.8 ha) khoi lop rung
+  Anh phan loai: <thu_muc_tam>\phanloai_2024.tif
+
+Gop manh thanh vung ranh gioi...
+[VAO] Lop rung: 5,392,968 px = 1213.42 ha
+  Bo 13,762/14,022 manh nho hon 0.05 ha
+  Gop cac manh cach nhau duoi 30 m
+  Lap 41/49 lo nho hon 0.5 ha (7.60 ha)
+
+Vec-to hoa...
+  He toa do: EPSG:9210 — VN-2000 / TM-3 105-45
+[RA ] 133 vung  |  Dien tich vung 1269.53 ha  |  Tan that 1195.57 ha  |  Ty le lap day 94.2 %
+
+[XONG] <thu_muc_tam>\ranh_gioi_2024.gpkg
+{'so_vung': 133, 'AREA_HA': 1269.5339249999997, 'RNM_HA': 1195.5701249999997, 'TY_LE': 94.17394064518598}    3.0 phut
+  RNM moi 1213.4 ha | RNM cu 1201.8 ha | trung nhau 90.0 % cua hop

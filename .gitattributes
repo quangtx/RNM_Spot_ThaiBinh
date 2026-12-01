@@ -1,0 +1,14 @@
+* text=auto
+
+*.py   text
+*.txt  text
+*.md   text
+*.json text
+*.qml  text
+
+*.pkl  binary
+*.exe  binary
+*.zip  binary
+*.gpkg binary
+*.png  binary
+*.docx binary

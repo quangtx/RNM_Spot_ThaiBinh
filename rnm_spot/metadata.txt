@@ -1,0 +1,26 @@
+[general]
+name=RNM SPOT — Ranh giới rừng ngập mặn
+qgisMinimumVersion=3.16
+description=Khoanh ranh giới rừng ngập mặn từ ảnh vệ tinh chỉ có ba kênh nhìn thấy (RGB), không cần kênh cận hồng ngoại.
+about=Năm thuật toán trong Processing Toolbox: (1) ranh giới rừng ngập mặn một bước từ ảnh RGB ra lớp vector; (2) phân loại nhị phân ra ảnh raster; (3) gộp vùng từ ảnh phân loại có sẵn; (4) huấn luyện lại mô hình từ lớp mẫu; (5) ghép ranh giới — lấp lỗ, đệm biên và bỏ những vùng bị biển bao quanh, có đọc lại ảnh phân loại để biết chỗ nào là biển. Mô hình kèm theo là Random Forest nhị phân học trên 27.244 pixel của 278 ô mẫu giải đoán tay trên hai cảnh SPOT-6 pansharpened 1,5 m ven biển Thái Bình. Bộ 22 đặc trưng bất biến với phép kéo giãn ảnh, trong đó sáu đặc trưng tách nhiễu ảnh khỏi cấu trúc tán cây để không gọi nhầm vạt nước đục sẫm màu là rừng. Ràng buộc "ngoài biển là nước hết" tự suy ra mặt biển từ chính cảnh ảnh nên không cần tham số khoảng cách, kèm bước bỏ các đám rừng trôi nổi giữa biển. Kiểm định khác vị trí và khác thời điểm: OA 90,6 %, Kappa 0,760. Cần scikit-learn, scipy, joblib trong Python của QGIS.
+version=1.2.3
+author=Nhóm nghiên cứu RNM-SPOT
+email=truongxuanquang@gmail.com
+tracker=https://github.com/
+repository=https://github.com/
+homepage=https://github.com/
+tags=raster,classification,remote sensing,mangrove,random forest,vietnam,spot
+category=Analysis
+icon=icon.png
+experimental=False
+deprecated=False
+hasProcessingProvider=yes
+changelog=1.2.3 — Thuật toán 5 nhận thêm ảnh vệ tinh gốc ở ô "Ảnh phân loại": không còn báo lỗi khi chọn ảnh 3 kênh mà tự tính đặc trưng rồi suy ra mặt biển.
+ 1.2.2 — Kết quả thuật toán 5 có thêm trường RNM_HA và TY_LE: diện tích tán thật đếm từ chính ảnh phân loại, để báo cáo diện tích ngay trên lớp đã chuẩn hoá.
+ 1.2.1 — Thuật toán 5 thêm luật "bỏ vùng bị biển ngăn cách": đoạn thẳng nối vùng đó tới dải rừng chính mà cắt qua biển quá 50 m thì bỏ. Bắt được những đám nằm hẳn bên kia vùng biển.
+ 1.2.0 — Thuật toán 5 nối với kết quả phân loại: nhận thêm ảnh phân loại (hoặc ảnh xác suất), suy ra mặt biển từ đó rồi bỏ những vùng bị biển bao quanh và không lấp những lỗ hổng vốn là mặt biển.
+ 1.1.2 — Thêm ô chọn "Mức bắt rừng" với bốn mức đặt sẵn (Chặt / Cân bằng / Rộng / Rất rộng) và chế độ tự gõ ngưỡng; phần ghi chú của thuật toán 1 và 2 viết lại kèm số đo ví dụ và hướng dẫn chọn mức.
+ 1.1.1 — Thêm thuật toán 5 "Ghép ranh giới": hợp nhất polygon, đệm ra ngoài một khoảng tuỳ chỉnh (mặc định 5 m), lấp toàn bộ lỗ hổng bên trong. Bước chuẩn hoá hình học, không đụng tới phần nhận diện ảnh.
+ 1.1.0 — Thêm 6 đặc trưng tách nhiễu ảnh khỏi cấu trúc tán cây; huấn luyện lại mô hình (kiểm định mức 3: OA 88,3 % → 90,6 %, Kappa 0,700 → 0,760). Thêm chế độ trễ hai ngưỡng và bước bỏ đám rừng trôi nổi giữa biển. Mô hình .pkl của bản 1.0 vẫn nạp được.
+ 1.0.1 — Sửa lỗi không ghi được kết quả khi để đầu ra là file tạm của QGIS.
+ 1.0.0 — Bản đầu tiên.

@@ -1,0 +1,25 @@
+# Thu muc tam cua PyInstaller - dung lai duoc bang build_installer.py
+build/
+
+# Python
+__pycache__/
+*.pyc
+
+# Ban sao giai nen cua rnm_spot.zip - trung voi thu muc rnm_spot/
+dist/rnm_spot/
+
+# Ban cai dat cu va ban nen trung lap
+dist/*.rar
+dist/CaiDat_RNM_SPOT_v1.0.1.exe
+
+# File phu QGIS / GeoPackage dang mo
+*.aux.xml
+*.gpkg-wal
+*.gpkg-shm
+*.qgs~
+*.qgz~
+
+# Word / he dieu hanh
+~$*
+Thumbs.db
+desktop.ini

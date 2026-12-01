@@ -1,0 +1,36 @@
+{
+  "ten": "RNM nhi phan SPOT-6 v2",
+  "mo_ta": "Random Forest nhi phan rung ngap man / khong phai, 22 dac trung bat bien voi phep keo gian anh. Sau dac trung moi so voi v1 nham tach NHIEU ANH khoi CAU TRUC TAN CAY: tpr5/tpr15/tpr61 (do tuong phan tuong doi cua do sang), dbk15/dbk61 (do dong bien ba kenh), ctn15 (cau truc con lai sau khi triet nhieu).",
+  "ngay": "2026-09-12",
+  "anh_huan_luyen": ["SPOT-6 Thai Binh 2021-12-23", "SPOT-6 Thai Binh 2024-11-09"],
+  "do_phan_giai_m": 1.5,
+  "so_pixel_mau": 27244,
+  "so_o_mau": 278,
+  "n_estimators": 300,
+  "min_samples_leaf": 2,
+  "lop_rnm": 1,
+  "nguong_khuyen_dung": 0.41,
+  "nguong_loi_khuyen_dung": 0.60,
+  "kiem_dinh": {
+    "muc_1_hoc_2021_do_2024": {"OA": 0.912, "Kappa": 0.777},
+    "muc_1_hoc_2024_do_2021": {"OA": 0.854, "Kappa": 0.609},
+    "muc_2_chuyen_vi_tri": {"OA": 0.895, "Kappa": 0.740},
+    "muc_3_chuyen_ca_hai": {"OA": 0.906, "Kappa": 0.760}
+  },
+  "so_voi_v1": {
+    "muc_3_OA": "0,883 -> 0,906",
+    "muc_3_Kappa": "0,700 -> 0,760",
+    "F1_rung_2021_sang_2024": "0,795 -> 0,835",
+    "F1_rung_2024_sang_2021": "0,650 -> 0,718",
+    "precision_rung_2021_sang_2024": "0,793 -> 0,847"
+  },
+  "dac_trung_quan_trong": {
+    "bright_rel61": 0.1349,
+    "blue_exc": 0.1068,
+    "b_frac": 0.1031,
+    "tpr61": 0.0930,
+    "bright_rel15": 0.0892,
+    "r_frac": 0.0679
+  },
+  "gioi_han": "Huan luyen tren mot o anh 46,9 km2 ven bien Thai Binh. Da chung minh chuyen giao duoc giua hai thoi diem, CHUA chung minh chuyen giao sang vung dia ly khac. Nhan tham chieu la ket qua giai doan anh, khong co so lieu thuc dia. Vung bi may va mu che khong co nhan tham chieu nao."
+}

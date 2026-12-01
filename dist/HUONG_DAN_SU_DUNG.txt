@@ -1,0 +1,368 @@
+RNM SPOT — RANH GIỚI RỪNG NGẬP MẶN TỪ ẢNH VỆ TINH BA KÊNH
+Phiên bản 1.2.3
+
+===========================================================================
+1. CÀI ĐẶT
+===========================================================================
+
+Chạy CaiDat_RNM_SPOT_1.2.3.exe, bấm "Cài đặt". Bộ cài chép plugin vào hồ sơ
+người dùng của QGIS và bật sẵn trong QGIS3.ini. Không cần quyền quản trị,
+không đụng vào thư mục cài đặt QGIS.
+
+Nên ĐÓNG QGIS trước khi cài. Cài xong mở QGIS, plugin nằm ở:
+
+    Processing Toolbox → RNM SPOT → Rung ngap man (SPOT)
+
+Nếu bảng Processing Toolbox chưa hiện: menu Processing → Toolbox (Ctrl+Alt+T).
+
+Plugin cần scikit-learn, scipy, joblib trong Python của QGIS. Bộ cài tự kiểm
+tra; thiếu thì bấm "Cài thư viện còn thiếu" (cần Internet).
+
+===========================================================================
+2. NĂM THUẬT TOÁN
+===========================================================================
+
+1. Ranh giới rừng ngập mặn (một bước)
+   Vào: ảnh vệ tinh 3 kênh R, G, B. Ra: lớp vector ranh giới.
+   Đây là thuật toán chính, chạy trọn quy trình đã kiểm định.
+
+2. Phân loại rừng ngập mặn (ảnh nhị phân)
+   Ra ảnh raster: 1 = rừng ngập mặn, 2 = không phải, 0 = ngoài ảnh.
+   Xuất thêm được ảnh xác suất 0–1 để tự chọn ngưỡng.
+
+3. Gộp vùng từ ảnh phân loại có sẵn
+   Khi đã có ảnh phân loại rồi và chỉ muốn chỉnh tham số gộp, hoặc ảnh phân
+   loại đến từ nguồn khác (bản đồ 5 lớp thì đặt MÃ LỚP = 3).
+
+4. Huấn luyện lại mô hình từ lớp mẫu
+   Khi có lớp mẫu của riêng bạn cho vùng khác. Kết quả là file .pkl nạp lại
+   được bằng thuật toán 1 và 2.
+
+5. Ghép ranh giới — lấp lỗ, đệm biên, bỏ vùng giữa biển
+   Bước chuẩn hoá cuối cùng. Vào: lớp polygon + ảnh phân loại của bước 1
+   hoặc 2. Ra: lớp ranh giới đã hợp nhất, lấp kín lỗ hổng trừ những vụng
+   biển, đệm ra ngoài một khoảng, và bỏ những vùng nổi giữa biển.
+   Xem mục 3b bên dưới.
+
+===========================================================================
+3. THAM SỐ QUAN TRỌNG NHẤT
+===========================================================================
+
+MỨC BẮT RỪNG — ô chọn đầu tiên, mặc định "Cân bằng"
+
+   Mỗi mức gồm hai con số. NGƯỠNG LÕI là mức chắc chắn để một mảng được coi
+   là có thật. MỨC LOANG là mức thấp nhất còn được tính là rừng, với điều
+   kiện chỗ đó dính vào một lõi. Mảng nào không có lõi thì bị bỏ cả mảng.
+
+   Vì sao làm vậy: một vạt nước đục ngoài biển thường có xác suất lửng lơ
+   quanh 0,45 trên cả mảng, không chỗ nào lên tới 0,60, nên bị bỏ sạch. Mép
+   rừng thật thì thưa dần nhưng dính vào phần tán dày bên trong, nên vẫn
+   được giữ tới tận mức loang. Cắt một ngưỡng duy nhất không làm được cả hai
+   việc đó cùng lúc.
+
+   Bốn mức đặt sẵn, kèm số đo thật trên một khung 0,9 × 1,4 km vùng giáp
+   ranh rừng và bãi, ảnh 09/11/2024:
+
+      Chặt        lõi 0,70 · loang 0,50   →  70 ha, chỉ tán dày
+      Cân bằng    lõi 0,60 · loang 0,41   →  72 ha   (mặc định)
+      Rộng        lõi 0,60 · loang 0,35   →  75 ha, thêm dải thưa ngoài rìa
+      Rất rộng    lõi 0,55 · loang 0,30   →  81 ha, ôm cả bãi có bụi rải rác
+
+   Chọn mức nào:
+
+   - Cần con số DIỆN TÍCH để báo cáo → "Rộng" hoặc "Rất rộng". Ở mức loang
+     0,30–0,35, sai lệch diện tích ước lượng giảm từ 16 % xuống còn 4 %.
+   - Cần BẢN ĐỒ đường biên sạch, ít mảnh vụn → "Cân bằng".
+   - Ảnh có mây mù trên mặt biển, sợ nhận nhầm nước thành rừng → "Chặt".
+   - Thấy ranh giới bỏ sót dải thưa ngoài rìa → nới xuống một bậc.
+   - Thấy ranh giới ăn ra cả mặt nước → siết lên một bậc.
+
+   TỰ CHỌN: chọn dòng cuối "Tự chọn — dùng hai ô số bên dưới" rồi gõ số vào
+   hai ô. Hai ô số CHỈ CÓ TÁC DỤNG khi chọn dòng này; chọn mức đặt sẵn thì
+   hai ô đó bị bỏ qua. Đặt NGƯỠNG LÕI = 0 để quay về cách cắt một ngưỡng duy
+   nhất như bản 1.0.
+
+   Nhật ký chạy luôn in ra cặp số thực sự được dùng, ví dụ:
+      Muc bat rung: Rong (dat san)
+        -> nguong loi 0.60, muc loang 0.35
+
+   Ba ví dụ thường gặp:
+
+   1) Thống kê diện tích rừng cho báo cáo hằng năm
+      Mức bắt rừng = Rất rộng · Khoảng cách gộp = 30 m · giữ nguyên phần còn
+      lại. Lấy tổng trường RNM_HA.
+
+   2) Vẽ ranh giới in lên bản đồ giấy
+      Mức bắt rừng = Cân bằng · Khoảng cách gộp = 45 m · sau đó chạy tiếp
+      thuật toán 5 với khoảng đệm 5 m để lấp hết lỗ.
+
+   3) Ảnh mới của vùng khác, chưa biết mô hình chạy ra sao
+      Chạy thuật toán 2 trước, xuất kèm ẢNH XÁC SUẤT, mở ảnh đó lên xem rồi
+      mới quyết định mức. Chỗ nào rừng chắc chắn sẽ sáng rõ, chỗ nước đục sẽ
+      xam xám ở giữa dải.
+
+RÀNG BUỘC "NGOÀI BIỂN LÀ NƯỚC HẾT" — mặc định BẬT
+   Mô hình theo pixel không biết rừng ngập mặn chỉ sống bám bờ, nên nó tô
+   xanh cả vạt nước đục giữa biển. Thuật toán tự suy ra mặt biển từ chính
+   cảnh ảnh: lấy thể nước liên thông lớn nhất chạm biên ảnh làm vùng mầm,
+   sinh ngưỡng từ phân vị của chính vùng mầm đó, rồi loang ra; tới mép rừng
+   thì kết cấu nhảy vọt nên tự dừng.
+   Vì ngưỡng sinh từ từng ảnh nên KHÔNG có tham số mét nào phải chỉnh tay.
+   TẮT khi: ảnh nội đồng không có biển, hoặc ảnh cắt hẹp không thấy mặt nước
+   hở. Thuật toán tự bỏ qua nếu vùng mầm nhỏ hơn 2 % diện tích ảnh.
+
+BỎ ĐÁM RỪNG TRÔI NỔI GIỮA BIỂN — mặc định BẬT
+   Sau khi suy ra mặt biển, đám rừng nào nằm giữa biển mà không dính vào bãi
+   hay đất nào (dưới 0,5 ha đất kèm theo) và nhỏ hơn 100 ha thì bị bỏ. Rừng
+   ngập mặn mọc trên bãi triều bám bờ, không mọc giữa biển. Cồn bãi thật lớn
+   hơn 100 ha vẫn được giữ.
+
+===========================================================================
+3b. THUẬT TOÁN 5 — GHÉP RANH GIỚI
+===========================================================================
+
+Dùng khi lớp ranh giới đã có nhưng còn thủng lỗ bên trong, còn vụn thành
+nhiều mảnh, hoặc còn sót những đám nổi giữa biển.
+
+Trình tự: hợp nhất mọi polygon → đệm ra ngoài → tách thành từng vùng, bỏ vùng
+nhỏ → BỎ NHỮNG VÙNG BỊ BIỂN BAO QUANH → lấp lỗ hổng bên trong, trừ những lỗ
+vốn là mặt biển → ghi ra.
+
+Đệm trước rồi mới lấp lỗ là có lý do: khi hai mảnh dính lại với nhau nhờ phép
+đệm, chỗ tiếp giáp sinh ra khoảng trống mới; lấp sau thì những khoảng đó cũng
+được gộp vào.
+
+--- Ô "ẢNH PHÂN LOẠI" — chỗ nối với phần nhận diện -------------------------
+
+Đây là ô quan trọng nhất. Nhận CẢ HAI kiểu ảnh:
+
+   a) ẢNH PHÂN LOẠI của thuật toán 1 (ô "Ảnh phân loại nhị phân") hoặc thuật
+      toán 2 — NÊN DÙNG. Từ bản 1.2 ảnh này mang giá trị 3 là mặt biển do
+      bước ràng buộc suy ra, nên đọc ra dùng ngay, chạy vài giây, và còn đếm
+      được diện tích tán thật cho trường RNM_HA.
+
+   b) ẢNH VỆ TINH GỐC 3 kênh. Không có sẵn lớp mặt biển thì thuật toán tự
+      tính ba đặc trưng của ảnh (kết cấu cửa sổ 61 px, chỉ số xanh dư, độ
+      sáng tương đối) rồi suy ra mặt biển bằng đúng thuật toán của bước ràng
+      buộc, lấy chính các vùng đang có làm phần rừng. Mất thêm vài chục giây
+      và không có RNM_HA, nhưng không phải chạy lại mô hình.
+
+Có ảnh đó thì thuật toán suy ra mặt biển bằng đúng quy tắc của bước ràng buộc
+trong thuật toán 1: lấy thành phần liên thông lớn nhất của phần không phải
+rừng có chạm biên ảnh. Từ đó nó làm hai việc:
+
+   1. BỎ VÙNG BỊ BIỂN BAO QUANH
+      Vùng nào mà chung quanh không còn lấy nổi 0,5 ha đất hay bãi nào khác,
+      tức nổi giữa biển, thì bị bỏ. Dải rừng chính không bao giờ bị bỏ, vì
+      phía trong nó dính vào cả vùng đất trong đê rộng hàng nghìn ha.
+
+   2. BỎ VÙNG BỊ BIỂN NGĂN CÁCH (mặc định 50 m)
+      Kéo đoạn thẳng ngắn nhất từ vùng đó tới DẢI RỪNG CHÍNH rồi đếm xem
+      đoạn ấy đi qua bao nhiêu mét mặt biển. Quá ngưỡng thì bỏ.
+      Luật này bắt những đám nằm hẳn bên kia vùng biển — thứ mà luật trên
+      bỏ sót, vì chúng vẫn nối vòng ra bờ qua dải nước đục mà mô hình xếp
+      vào lớp 2. Số đo trên cảnh 23/12/2021:
+
+         Ngưỡng ngăn cách    Số vùng      Diện tích
+         0 (tắt)                73        1195,3 ha
+         20 m                   33        1107,4 ha
+         50 m (mặc định)        35        1107,8 ha
+         500 m                  35        1107,8 ha
+
+      Bỏ 38 vùng, tổng 86,7 ha; vùng xa nhất phải vượt 2.036 m mặt biển mới
+      tới được dải rừng chính. Ngưỡng không nhạy: từ 50 đến 500 m ra cùng
+      kết quả, vì một đám hoặc nằm hẳn bên kia biển (hàng trăm mét) hoặc
+      không bị ngăn chút nào. Đặt 0 để tắt.
+
+   3. KHÔNG LẤP LỖ LÀ MẶT BIỂN
+      Vụng nước nằm lọt bên trong ranh giới mà thực sự là biển thì giữ
+      nguyên làm lỗ. Lạch triều nhỏ, khoảng trống giữa tán, chỗ bị mây che
+      vẫn được lấp bình thường.
+
+Đưa ảnh XÁC SUẤT 0–1 vào cũng được. Khi đó ô "Ngưỡng xác suất" quyết định chỗ
+nào tính là rừng, nên đặt đúng bằng mức loang đã dùng ở thuật toán 1 (mặc
+định 0,41). Với bản đồ 5 lớp thì đặt MÃ LỚP RỪNG = 3.
+
+Để trống ô này thì thuật toán vẫn chạy, chỉ thuần hình học như trước: gộp,
+lấp hết lỗ, đệm biên. Hai ô tick bên dưới khi đó không có tác dụng.
+
+--- Các tham số khác -------------------------------------------------------
+
+KHOẢNG ĐỆM QUANH POLYGON — mặc định 5 m, gõ số tuỳ ý
+   Hai mảnh cách nhau dưới hai lần khoảng đệm sẽ dính lại thành một. Đặt 0
+   nếu chỉ muốn lấp lỗ mà không nới đường biên.
+
+BỎ VÙNG NHỎ HƠN — mặc định 0,1 ha. Khử các mảnh vụn còn sót.
+
+GIỮ LẠI LỖ LỚN HƠN — mặc định 0, nghĩa là lấp hết. Đặt 2 thì lỗ rộng hơn 2 ha
+   được giữ lại kể cả khi không phải biển.
+
+CO LẠI SAU KHI ĐỆM — mặc định TẮT. Bật thì đường biên trở về đúng vị trí cũ,
+   chỉ giữ tác dụng nối mảnh và lấp lỗ.
+
+Ba tham số nâng cao, ít khi phải đụng: MÃ LỚP RỪNG (mặc định 1), ĐẤT KÈM THEO
+TỐI THIỂU để giữ một vùng (0,5 ha), CHỈ GIỮ LỖ BIỂN LỚN HƠN (0,1 ha).
+
+Bảng thuộc tính: AREA_HA là diện tích RANH GIỚI PHÂN BỐ (kể cả lạch triều,
+khoảng trống đã gộp vào và vành đệm); RNM_HA là diện tích TÁN THẬT, đếm từ
+chính ảnh phân loại nên chỉ có khi bạn đưa ảnh vào; TY_LE = RNM_HA/AREA_HA
+cho biết vùng đó dày hay thưa. Ngoài ra có SO_LO_LAP và LO_HA (số lỗ và diện
+tích lỗ đã lấp), LO_BIEN (số lỗ giữ lại vì là mặt biển), DEM_M (khoảng đệm).
+
+BÁO CÁO DIỆN TÍCH RỪNG PHẢI DÙNG RNM_HA, không dùng AREA_HA.
+
+Cách chạy gọn nhất, hai bước:
+
+   1) Thuật toán 1: nhớ điền cả ô "Ảnh phân loại nhị phân" ở phần nâng cao,
+      để dành làm đầu vào cho bước sau.
+   2) Thuật toán 5: lớp ranh giới vừa ra + ảnh phân loại vừa ra, để nguyên
+      mặc định còn lại.
+
+--- Còn vụn quá nhiều mảnh thì chỉnh ở đâu ---------------------------------
+
+Phần lớn mảnh vụn ngoài bãi KHÔNG bị biển bao quanh — chúng nằm trên bãi
+triều, mà bãi triều thì nối liền với bờ, nên luật "bỏ vùng bị biển bao quanh"
+không đụng tới. Muốn dọn chúng thì dùng ô BỎ VÙNG NHỎ HƠN. Số đo thật trên
+cảnh 23/12/2021:
+
+      Bỏ vùng nhỏ hơn      Số vùng còn lại      Diện tích
+      0,1 ha (mặc định)         73               1195,3 ha
+      0,5 ha                    24               1182,4 ha
+      1 ha                      14               1175,5 ha
+      5 ha                       3               1151,5 ha
+      20 ha                      2               1145,5 ha
+
+Nghĩa là nâng lên 0,5–1 ha thì bản đồ gọn hẳn mà chỉ mất 13–20 ha. Lên 5 ha
+thì chỉ còn dải rừng chính. Chọn theo mục đích: bản đồ để in thì 1–5 ha, thống
+kê diện tích thì để 0,1 ha cho khỏi mất phần nào.
+
+Ô ĐẤT KÈM THEO TỐI THIỂU (nâng cao, mặc định 0,5 ha) siết luật "biển bao
+quanh": nâng lên thì một vùng phải dính vào khối đất lớn hơn mới được giữ.
+Trên cảnh thử, nâng từ 0,5 lên 1000 ha cũng chỉ bỏ thêm 3 vùng, vì gần như
+mọi mảnh đều nối với bờ qua bãi triều.
+
+===========================================================================
+3c. THAM SỐ CỦA THUẬT TOÁN 1 VÀ 3
+===========================================================================
+
+KHOẢNG CÁCH GỘP — mặc định 30 m
+   Hai mảnh rừng cách nhau dưới mức này được nối thành một vùng. Muốn ranh
+   giới liền hơn nữa thì nâng lên 45–60 m; muốn giữ nguyên từng mảnh thì đặt 0.
+   Đặt THẤP (10–20 m) sẽ ra rất nhiều polygon rời — đó là lý do thường gặp
+   nhất khiến "ranh giới bị chia mảnh".
+
+BỎ MẢNH NHỎ HƠN — mặc định 0,05 ha
+   Khử nhiễu muối tiêu trước khi gộp.
+
+CHỈ GIỮ VÙNG LỚN NHẤT — mặc định TẮT
+   Bật khi chắc chắn cả vùng nghiên cứu chỉ có một dải rừng liền.
+
+===========================================================================
+4. ĐỌC BẢNG THUỘC TÍNH
+===========================================================================
+
+Hai con số diện tích trong bảng KHÁC NHAU, đừng nhầm:
+
+   AREA_HA  diện tích VÙNG, kể cả lạch triều và khoảng trống đã gộp vào trong
+   RNM_HA   diện tích TÁN THẬT, chỉ đếm pixel đúng lớp rừng nằm trong vùng
+   TY_LE    RNM_HA / AREA_HA, cho biết vùng đó dày hay thưa
+
+BÁO CÁO DIỆN TÍCH RỪNG PHẢI DÙNG RNM_HA. AREA_HA là ranh giới phân bố.
+
+Các trường khác: MA_VUNG (số thứ tự, 1 là vùng lớn nhất), CHU_VI_M, GOP_M
+(khoảng cách gộp đã dùng), NGUONG_P (ngưỡng đã dùng), NGUON (tên ảnh gốc),
+NGAY (ngày chạy).
+
+===========================================================================
+5. ẢNH ĐẦU VÀO PHẢI THẾ NÀO
+===========================================================================
+
+- Ba kênh theo đúng thứ tự Red, Green, Blue. Ảnh 4 kênh có NIR vẫn chạy được
+  nhưng plugin chỉ đọc ba kênh đầu.
+- Không cần hiệu chỉnh bức xạ, không cần kéo giãn trước. Mọi đặc trưng đều
+  tính từ toạ độ màu hoặc từ tỷ số giữa các đại lượng cùng đơn vị, còn độ
+  sáng chỉ vào mô hình dưới dạng tỷ lệ so với trung vị của chính cảnh đó.
+- Độ phân giải: mô hình học ở 1,5 m/px. Ảnh thô hơn nhiều (10 m Sentinel-2)
+  thì các đặc trưng kết cấu ở cửa sổ 61 px không còn cùng ý nghĩa vật lý —
+  nên huấn luyện lại bằng thuật toán 4.
+- Thời gian chạy: khoảng 4 phút cho ảnh 4565 × 4563 px trên máy để bàn.
+
+===========================================================================
+6. MÔ HÌNH KÈM THEO VÀ ĐỘ CHÍNH XÁC
+===========================================================================
+
+Random Forest 300 cây, 22 đặc trưng bất biến với phép kéo giãn ảnh, học trên
+27.244 pixel của 278 ô mẫu giải đoán tay, hai cảnh SPOT-6 pansharpened 1,5 m
+ven biển Thái Bình (23/12/2021 và 09/11/2024).
+
+Sáu đặc trưng thêm ở bản 1.1 giải quyết đúng lỗi "nước đục sẫm màu bị gọi là
+rừng": kết cấu ở bản 1.0 đều tính trên toạ độ màu g = G/(R+G+B), mà với pixel
+tối thì mẫu số nhỏ nên phương sai của tỷ số phình to — nhiễu ảnh bị khuếch
+đại thành "kết cấu" y như tán rừng. Ba đặc trưng tpr đo tương phản tương đối
+của ĐỘ SÁNG, hai đặc trưng dbk đo mức đồng biến giữa ba kênh (nhiễu độc lập
+cho ~0,58; bóng tán thật làm ba kênh cùng lên xuống nên tiến tới 1), và ctn15
+đo phần cấu trúc còn lại sau khi làm mượt triệt nhiễu.
+
+Kiểm định ở mức khắt khe nhất — học ở ô khác VÀ ảnh khác rồi đo trên cảnh còn
+lại:
+
+                              bản 1.0      bản 1.1
+   Độ chính xác tổng thể       88,3 %       90,6 %
+   Kappa                       0,700        0,760
+   F1 lớp rừng 2021→2024       0,795        0,835
+   F1 lớp rừng 2024→2021       0,650        0,718
+   Precision lớp rừng          0,793        0,847
+
+Con số này đo đúng cách: khác vị trí, khác ngày chụp. Những con số 99 % hay
+gặp trong tài liệu thường do chia ngẫu nhiên theo pixel — các pixel cạnh nhau
+gần như giống hệt nhau nên mô hình chỉ việc nhớ lại.
+
+GIỚI HẠN CẦN BIẾT
+- Mô hình đã chứng minh chuyển giao được giữa hai thời điểm, CHƯA chứng minh
+  chuyển giao sang vùng địa lý khác. Sang tỉnh khác nên dán thêm ô mẫu và
+  huấn luyện lại bằng thuật toán 4.
+- Nhãn tham chiếu là kết quả giải đoán ảnh, không có số liệu thực địa.
+- Vùng bị mây và mù che không có cách nào phân định; plugin sẽ trả về "không
+  phải rừng" ở đó, tạo lỗ trong lớp ranh giới.
+- Chiều 2024 → 2021 vẫn yếu hơn hẳn vì cảnh 2021 có mù trên mặt biển, trạng
+  thái không có đại diện trong tập mẫu.
+
+===========================================================================
+7. HỎI ĐÁP NHANH
+===========================================================================
+
+Hỏi: Chạy báo "Thiếu thư viện Python: scikit-learn".
+Đáp: Mở lại bộ cài, chọn đúng python.exe của QGIS rồi bấm "Cài thư viện còn
+     thiếu". Hoặc mở OSGeo4W Shell gõ:
+         python -m pip install --user scikit-learn joblib scipy
+
+Hỏi: Cài xong nhưng Processing Toolbox không thấy nhóm RNM SPOT.
+Đáp: Khởi động lại QGIS. Nếu vẫn không: Plugins → Manage and Install Plugins
+     → Installed, tìm "RNM SPOT" và tích vào ô bên trái.
+
+Hỏi: Ranh giới bị chia thành quá nhiều mảnh.
+Đáp: Bốn việc, theo thứ tự. Một là chạy thuật toán 5 lên lớp kết quả, đệm
+     5–10 m là dính lại. Hai là nâng KHOẢNG CÁCH GỘP lên 45–60 m. Ba là
+     kiểm tra NGƯỠNG LÕI có đang bằng 0 không — bật trễ hai ngưỡng lại.
+     Bốn là nâng BỎ MẢNH NHỎ HƠN lên 0,1–0,2 ha.
+
+Hỏi: Ranh giới bị thủng lỗ bên trong, hoặc bám sát mép rừng quá.
+Đáp: Chạy thuật toán 5 "Ghép ranh giới". Mặc định lấp hết lỗ và đệm ra 5 m.
+     Muốn giữ nguyên vị trí đường biên thì bật "Co lại sau khi đệm".
+
+Hỏi: Vẫn còn mảng rừng ngoài biển xa.
+Đáp: Bật cả hai ô "Ràng buộc ngoài biển là nước hết" và "Bỏ các đám rừng trôi
+     nổi giữa biển". Nếu vẫn còn, nâng NGƯỠNG LÕI lên 0,70. Cảnh có mây mù
+     trên mặt biển là trường hợp khó nhất.
+
+Hỏi: Rừng bị bỏ sót nhiều, nhất là dải thưa ngoài rìa.
+Đáp: Đổi MỨC BẮT RỪNG sang "Rộng" rồi "Rất rộng", chạy lại và so. Nếu vẫn
+     thiếu thì chọn "Tự chọn" và hạ mức loang xuống 0,25. Ảnh khác vùng địa
+     lý thì nên huấn luyện lại bằng thuật toán 4.
+     Lưu ý: phần bãi bùn chỉ có bụi cây rải rác thì mô hình cố ý không lấy,
+     vì trong tập mẫu chỗ đó được dán là bãi triều chứ không phải rừng.
+
+Hỏi: Muốn thống kê diện tích theo từng xã.
+Đáp: Chạy thuật toán 1 lấy lớp ranh giới, rồi dùng Vector → Geoprocessing
+     Tools → Intersection với ranh giới hành chính, sau đó tính lại diện tích
+     bằng field calculator ($area / 10000).
